@@ -24,6 +24,25 @@ def documento_en_uso(conn, documento: str, excluir_id: int | None = None) -> boo
         return c.fetchone() is not None
 
 
+def familiar_valido(conn, username) -> bool:
+    """El usuario del familiar debe existir y tener el rol Familiar. Así nadie
+    queda vinculado a un residente por escribir un usuario que aún no existe."""
+    if not username:
+        return True
+    with conn.cursor() as c:
+        c.execute(
+            "SELECT 1 FROM usuarios WHERE LOWER(username) = LOWER(%s) AND rol = 'Familiar'",
+            (username.strip(),),
+        )
+        return c.fetchone() is not None
+
+
+MENSAJE_FAMILIAR_INVALIDO = (
+    "El usuario del familiar no existe o no tiene el rol Familiar. "
+    "Pide al familiar que primero cree su cuenta en «Crear nueva cuenta»."
+)
+
+
 def crear(conn, datos: dict) -> int:
     columnas = ", ".join(CAMPOS)
     marcas = ", ".join(["%s"] * len(CAMPOS))

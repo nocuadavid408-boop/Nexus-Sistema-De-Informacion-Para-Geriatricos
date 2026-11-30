@@ -1,7 +1,8 @@
 
 """
-USUARIOS (solo Administrador)
-Compatible con MySQL mediante PyMySQL.
+USUARIOS (RF15, solo Administrador)
+Lista todas las cuentas y permite eliminar las que ya no se usan (menos la
+propia). Eliminar se hace solo con POST.
 """
 
 from fastapi import APIRouter, Depends, Request
@@ -41,7 +42,7 @@ async def lista_usuarios(
     )
 
 
-@router.get("/usuarios/eliminar/{uid}", name="eliminar_usuario")
+@router.post("/usuarios/eliminar/{uid}", name="eliminar_usuario")
 async def eliminar_usuario(
     request: Request,
     uid: int,
@@ -60,6 +61,17 @@ async def eliminar_usuario(
         with conn.cursor() as c:
             # Un cuidador tiene su registro de personal (y sus asignaciones,
             # que se borran en cascada) y puede tener códigos de recuperación.
+            # Si era un familiar, sus residentes quedan "sin cuenta vinculada":
+            # así nadie que se registre después con ese usuario ve sus datos.
+            c.execute(
+                """
+                UPDATE residentes r
+                JOIN usuarios u ON LOWER(u.username) = LOWER(r.familiar_username)
+                SET r.familiar_username = NULL
+                WHERE u.id = %s AND u.rol = 'Familiar'
+                """,
+                (uid,),
+            )
             c.execute("DELETE FROM personal WHERE usuario_id = %s", (uid,))
             c.execute(
                 "DELETE FROM codigos_verificacion WHERE usuario_id = %s",

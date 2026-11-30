@@ -1,5 +1,5 @@
 """
-ACTIVIDAD (antes "Horarios")
+ACTIVIDADES (RF03 para actividades; la URL sigue siendo /horarios)
 Lista de residentes -> "Agregar actividad" (pantalla central de creación de la
 agenda: categoría -> actividad, varias horas, varios días) o "Ver actividades".
 """

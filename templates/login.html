@@ -90,12 +90,14 @@
 
       <a href="{{ url_for('registro') }}" class="btn btn-outline-secondary w-100 btn-auth-link">✨ Crear nueva cuenta</a>
 
+{% if mostrar_accesos_prueba %}
       <div class="auth-hint mt-3">
         🔑 <strong>Accesos de prueba</strong><br>
         Administrador: <code>admin</code> / <code>admin123</code><br>
         Cuidador: <code>cuidador</code> / <code>cuidador123</code><br>
         Familiar: <code>familiar</code> / <code>familiar123</code>
       </div>
+      {% endif %}
 
     </div>
 

@@ -6,7 +6,6 @@ import calendar
 from datetime import date
 
 from core.acceso import puede_ver_residente
-from core.itinerario import HORA_VALIDA, horas_validas, resumen_mes  # noqa: F401  (reexportados)
 
 
 def puede_ver_agenda(conn, session, residente_id: int) -> bool:

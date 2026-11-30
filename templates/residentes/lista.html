@@ -75,9 +75,10 @@
               {% if session.rol == 'Administrador' %}
               <a href="{{ url_for('editar_residente', residente_id=r.id) }}"
                  class="btn btn-sm btn-outline-secondary btn-editar">✏️ Editar</a>
-              <a href="{{ url_for('eliminar_residente', residente_id=r.id) }}"
-                 class="btn btn-sm btn-outline-danger btn-eliminar"
-                 onclick="return confirm('¿Eliminar a {{ r.nombre }}?')">🗑️</a>
+              <form method="POST" action="{{ url_for('eliminar_residente', residente_id=r.id) }}" class="form-accion"
+                    onsubmit='return confirm({{ ("¿Eliminar a " ~ r.nombre ~ "? También se borran su agenda y sus asignaciones.")|tojson }})'>
+                <button type="submit" class="btn btn-sm btn-outline-danger btn-eliminar" title="Eliminar">🗑️</button>
+              </form>
               {% endif %}
             </div>
           </td>

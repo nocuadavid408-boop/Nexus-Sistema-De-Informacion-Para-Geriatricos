@@ -1,3 +1,8 @@
+/*
+ * Reporte PDF del cuidador (RF17).
+ * Uso: node generar_pdf.js <ruta_salida.pdf>  (los datos llegan en JSON por stdin)
+ * Lo ejecuta routers/pdf.py; requiere "npm install" (librería pdfkit).
+ */
 const PDFDocument = require("pdfkit");
 const fs = require("fs");
 
@@ -42,7 +47,8 @@ function generarPDF(datos) {
 
     const doc = new PDFDocument({
         size: "A4",
-        margin: 50
+        margin: 50,
+        bufferPages: true   // permite volver a cada página para escribir el pie
     });
 
     const stream = fs.createWriteStream(outputPath);
@@ -103,6 +109,7 @@ function generarPDF(datos) {
     doc.text(`Correo: ${cuidador.correo || "No registrado"}`);
     doc.text(`Teléfono: ${cuidador.telefono || "No registrado"}`);
     doc.text(`Turno: ${cuidador.turno || "No registrado"}`);
+    doc.text(`Fecha del reporte: ${datos.generado || ""} (actividades y medicamentos de hoy en adelante)`);
 
     doc.moveDown();
 
@@ -156,6 +163,10 @@ function generarPDF(datos) {
 
             if (residente.diagnostico) {
                 doc.text(`Diagnóstico: ${residente.diagnostico}`);
+            }
+
+            if (residente.alergias) {
+                doc.text(`Alergias: ${residente.alergias}`);
             }
 
             doc.moveDown(0.5);
@@ -265,18 +276,25 @@ function generarPDF(datos) {
 
         doc.switchToPage(i);
 
+        // Sin margen inferior mientras se escribe el pie, para que no cree una página nueva.
+        const margenInferior = doc.page.margins.bottom;
+        doc.page.margins.bottom = 0;
+
         doc
             .fontSize(8)
             .font("Helvetica")
             .text(
-                `Nexus - Reporte del cuidador | Página ${i + 1}`,
+                `Nexus - Reporte del cuidador | Página ${i - paginas.start + 1} de ${paginas.count}`,
                 50,
-                770,
+                doc.page.height - 40,
                 {
                     align: "center",
-                    width: 495
+                    width: 495,
+                    lineBreak: false
                 }
             );
+
+        doc.page.margins.bottom = margenInferior;
     }
 
     // -----------------------------------------------------

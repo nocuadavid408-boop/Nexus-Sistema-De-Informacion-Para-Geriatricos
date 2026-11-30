@@ -1,14 +1,13 @@
 """
 Esquema de la base de datos MySQL/MariaDB (nexus_proyecto).
 
-- init_db(): ejecuta database/nexus_v3.sql (crea la base y las tablas si no
-  existen, y carga categorías, catálogos y usuarios de prueba). A mano:
+- init_db(): ejecuta database/nexus_v3.sql (crea la base y las 15 tablas si
+  no existen y carga categorías, catálogos y usuarios de prueba). A mano:
       python -m database.schema
-  ⚠️ Ese script elimina las tablas VIEJAS (actividades antigua,
-  medicamentos_residente, medicamento_horas, catalogo_medicamentos,
-  agenda_eventos). Haz respaldo si tienes datos que conservar.
+  Es seguro repetirlo (no borra datos de la versión actual), pero vuelve a
+  crear los usuarios de prueba si se borraron: en producción no se usa.
 - sincronizar_personal(): se ejecuta al arrancar la app; asegura que toda
-  cuenta de Cuidador tenga su registro de personal activo.
+  cuenta de Cuidador tenga su registro de personal (ficha) activo.
 """
 import os
 import re

@@ -14,8 +14,7 @@ DB_CONFIG = dict(
     password=os.environ.get("NEXUS_DB_PASSWORD", ""),
     database=os.environ.get("NEXUS_DB_NAME", "nexus_proyecto"),
     charset="utf8mb4",
-    connect_timeout=10,
-    init_command="SET time_zone = '-05:00'",   # hora de Colombia en NOW()/CURRENT_TIMESTAMP
+    connect_timeout=5,
     cursorclass=DictCursor,
     autocommit=False,
 )
@@ -44,6 +43,8 @@ def comprobar_esquema():
         "categorias_medicamentos", "medicamentos",
         "categorias_actividades", "actividades",
         "itinerario_diario", "itinerario_checks", "itinerario_observaciones",
+        "historial", "notificaciones", "notificaciones_generadas",
+        "codigos_verificacion",
     }
     conn = get_db()
     try:

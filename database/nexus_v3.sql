@@ -1,8 +1,12 @@
 -- =====================================================================
--- NEXUS v3 — Esquema limpio (instalación desde cero)
--- Compatible con MariaDB 10.4 (XAMPP) y MySQL 8. Idempotente.
--- Uso:  mysql -u root < nexus_v3.sql      (o importarlo en phpMyAdmin)
--- Si ya tienes datos que quieras conservar, haz respaldo antes.
+-- NEXUS v3 — Esquema de la base nexus_proyecto (15 tablas) + datos iniciales
+-- Compatible con MariaDB 10.4+ (XAMPP) y MySQL 8.0.16+.
+-- Uso (solo instalación nueva):  mysql -u root < nexus_v3.sql
+--                                 (o importarlo en phpMyAdmin)
+-- Es seguro volver a ejecutarlo: no borra datos de la versión actual
+-- (CREATE TABLE IF NOT EXISTS / INSERT IGNORE). OJO: vuelve a crear los
+-- usuarios de prueba si se borraron; en producción no se reimporta.
+-- Para mover datos entre servidores use un respaldo (Plan de Respaldo).
 -- =====================================================================
 CREATE DATABASE IF NOT EXISTS nexus_proyecto
   CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
@@ -10,13 +14,21 @@ USE nexus_proyecto;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Tablas viejas que reemplaza este esquema (la `actividades` vieja guardaba
--- el nombre del residente como texto; ahora `actividades` es el catálogo).
+-- Tablas de la versión 2 (Flask/SQLite) que reemplaza este esquema.
 DROP TABLE IF EXISTS agenda_eventos;
 DROP TABLE IF EXISTS medicamento_horas;
 DROP TABLE IF EXISTS medicamentos_residente;
 DROP TABLE IF EXISTS catalogo_medicamentos;
-DROP TABLE IF EXISTS actividades;
+
+-- La `actividades` de la v2 guardaba el nombre del residente (columna
+-- `residente`); ahora `actividades` es el catálogo. Solo se borra si es la
+-- tabla vieja: el catálogo actual nunca se toca.
+SET @actividades_vieja = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'actividades' AND COLUMN_NAME = 'residente');
+SET @sql_actividades = IF(@actividades_vieja > 0, 'DROP TABLE actividades', 'DO 0');
+PREPARE paso_actividades FROM @sql_actividades;
+EXECUTE paso_actividades;
+DEALLOCATE PREPARE paso_actividades;
 
 -- ---------------------------------------------------------------------
 -- 1) Usuarios, personal, residentes (sin cambios de nombre)
@@ -236,7 +248,8 @@ INSERT IGNORE INTO actividades (categoria_id, nombre) VALUES
   (4,'Desayuno'),(4,'Almuerzo'),(4,'Cena'),
   (5,'Lectura'),(5,'Crucigramas'),(5,'Memoria y rompecabezas');
 
--- Usuarios de prueba (mismas contraseñas hasheadas de tu dump: SHA-256)
+-- Usuarios de prueba (contraseñas SHA-256): admin/admin123, cuidador/cuidador123,
+-- familiar/familiar123. En producción se crean usuarios reales y se borran estos.
 INSERT IGNORE INTO usuarios (id, username, password, rol, nombre) VALUES
   (1,'admin','240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9','Administrador','Administrador'),
   (4,'cuidador','781de0a8a22dd49b8807c47558af8f97efdfde1b588ba7390ba0a139d123f93a','Cuidador','Cuidador de prueba'),

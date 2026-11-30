@@ -9,6 +9,7 @@
     <h1 style="margin-top:10px;">👨‍👩‍👧 Seguimiento Familiar</h1>
     <p class="page-subtitle">Vista de solo lectura — información del residente para su familiar</p>
   </div>
+  <a href="{{ url_for('agenda_residente', residente_id=residente['id']) }}" class="btn-principal">📅 Ver agenda del día a día</a>
 </div>
 
 <!-- TARJETAS SUPERIORES -->
@@ -47,9 +48,9 @@
     <div class="seccion-form">
       <h2>📞 Familiar Responsable</h2>
       <div class="sf-familiar-card">
-        <div class="sf-avatar sf-avatar-green">{{ residente['familiar_nombre'][0] | upper }}</div>
+        <div class="sf-avatar sf-avatar-green">{{ (residente['familiar_nombre'] or '?')[0] | upper }}</div>
         <div class="sf-familiar-datos">
-          <p class="sf-familiar-nombre">{{ residente['familiar_nombre'] }}</p>
+          <p class="sf-familiar-nombre">{{ residente['familiar_nombre'] or 'No registrado' }}</p>
           <p class="sf-familiar-parentesco">{{ residente['familiar_parentesco'] }}</p>
           <a href="tel:{{ residente['familiar_telefono'] }}" class="btn-secundario" style="margin-top:10px; display:inline-block; font-size:0.84rem;">
             📱 {{ residente['familiar_telefono'] }}

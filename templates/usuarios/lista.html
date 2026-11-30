@@ -49,11 +49,10 @@
           {% endif %}
 
   {% if u.id != session.user_id %}
-  <a href="{{ url_for('eliminar_usuario', uid=u.id) }}"
-     class="btn btn-sm btn-outline-danger btn-eliminar"
-     onclick="return confirm('¿Eliminar al usuario {{ u.username }}?')">
-    🗑 Eliminar
-  </a>
+  <form method="POST" action="{{ url_for('eliminar_usuario', uid=u.id) }}" class="form-accion"
+        onsubmit='return confirm({{ ("¿Eliminar al usuario " ~ u.username ~ "?")|tojson }})'>
+    <button type="submit" class="btn btn-sm btn-outline-danger btn-eliminar">🗑 Eliminar</button>
+  </form>
   {% else %}
   <span class="text-muted" style="font-size:0.78rem">(tu cuenta)</span>
   {% endif %}

@@ -99,9 +99,11 @@
                     <small>{{ rol }}</small>
                 </span>
             </a>
-            <a href="{{ url_for('logout') }}" class="sidebar-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
-                <i class="bi bi-box-arrow-right"></i>
-            </a>
+            <form method="POST" action="{{ url_for('logout') }}" class="form-accion">
+                <button type="submit" class="sidebar-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         </div>
     </aside>
 

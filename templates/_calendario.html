@@ -78,7 +78,10 @@
     const dias = diasValidosDelMes(diaSemana);
     if (!dias.length) return;
     const todos = dias.every(f => elegidas.has(f));
-    dias.forEach(f => todos ? elegidas.delete(f) : elegidas.add(f));
+    dias.forEach(f => {
+      if (todos) elegidas.delete(f);
+      else if (elegidas.size < MAX) elegidas.add(f);   // nunca más de 62 días
+    });
     pintar();
   }
 

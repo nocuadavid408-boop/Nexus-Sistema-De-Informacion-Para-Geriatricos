@@ -16,6 +16,8 @@ from core.config import CODIGO_VERIFICACION_MINUTOS, ROLES_AUTORREGISTRO
 from core.email import enviar_codigo_verificacion
 from core.security import generar_codigo_verificacion, hash_password
 from core.templates import flash, render
+from core.usuarios import correo_en_uso
+from core.validaciones import correo_valido, password_valida
 from database.connection import get_db
 
 router = APIRouter()
@@ -128,10 +130,10 @@ async def registro_submit(request: Request):
             "El usuario solo puede contener letras, números y guión bajo."
         )
 
-    if correo and not re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", correo):
+    if correo and not correo_valido(correo):
         errores.append("El correo electrónico no es válido.")
 
-    if len(password) < 6:
+    if not password_valida(password):
         errores.append("La contraseña debe tener al menos 6 caracteres.")
 
     if password != confirmar:
@@ -140,15 +142,22 @@ async def registro_submit(request: Request):
     if rol not in ROLES_AUTORREGISTRO:
         errores.append("Rol no válido.")
 
-    if errores:
-        for error in errores:
-            flash(request, error, "error")
-        return render(request, "registro.html", {"datos": form})
-
     hashed = hash_password(password)
     conn = get_db()
 
     try:
+        with conn.cursor() as c:
+            c.execute("SELECT 1 FROM usuarios WHERE username = %s", (username,))
+            if username and c.fetchone():
+                errores.append("Ese nombre de usuario ya está en uso.")
+        if correo and correo_en_uso(conn, correo):
+            errores.append("Ese correo ya está registrado en otra cuenta.")
+
+        if errores:
+            for error in errores:
+                flash(request, error, "error")
+            return render(request, "registro.html", {"datos": form})
+
         with conn.cursor() as c:
             c.execute(
                 """
@@ -355,7 +364,7 @@ async def cambiar_password_verificar(request: Request):
         flash(request, "Todos los campos son obligatorios.", "error")
         return render(request, "password.html", contexto)
 
-    if len(password) < 6:
+    if not password_valida(password):
         flash(request, "La contraseña debe tener al menos 6 caracteres.", "error")
         return render(request, "password.html", contexto)
 

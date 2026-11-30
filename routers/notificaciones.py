@@ -2,9 +2,10 @@
 """
 NOTIFICACIONES / ALERTAS
 
-Las alertas se generan automáticamente desde core/tasks.py.
-Aquí se pueden consultar, completar y eliminar. También se
-gestionan las alertas emergentes con sonido.
+Las alertas se generan automáticamente desde core/tasks.py (RF05).
+Aquí se consultan, se completan (Administrador y Cuidador, solo de sus
+residentes) y se eliminan (solo Administrador) — RF11. También se
+gestiona la ventana emergente con sonido. Completar y eliminar son POST.
 """
 
 from fastapi import APIRouter, Depends, Request
@@ -34,7 +35,7 @@ async def lista_notificaciones(
                 SELECT *
                 FROM notificaciones
                 WHERE {donde}
-                ORDER BY fecha, hora
+                ORDER BY estado = 'Completada', fecha DESC, hora DESC, id DESC
                 """,
                 params,
             )
@@ -49,7 +50,7 @@ async def lista_notificaciones(
         conn.close()
 
 
-@router.get(
+@router.post(
     "/notificaciones/completar/{notificacion_id}",
     name="completar_notificacion",
 )
@@ -67,13 +68,17 @@ async def completar_notificacion(
                 f"""
                 UPDATE notificaciones
                 SET estado = 'Completada'
-                WHERE id = %s AND {donde}
+                WHERE id = %s AND estado = 'Pendiente' AND {donde}
                 """,
                 (notificacion_id, *params),
             )
+            completada = cursor.rowcount > 0
 
         conn.commit()
-        flash(request, "Alerta marcada como completada.", "exito")
+        if completada:
+            flash(request, "Alerta marcada como completada.", "exito")
+        else:
+            flash(request, "No se encontró esa alerta pendiente entre tus residentes.", "error")
 
     except Exception:
         conn.rollback()
@@ -88,7 +93,7 @@ async def completar_notificacion(
     )
 
 
-@router.get(
+@router.post(
     "/notificaciones/eliminar/{notificacion_id}",
     name="eliminar_notificacion",
 )
@@ -105,9 +110,13 @@ async def eliminar_notificacion(
                 "DELETE FROM notificaciones WHERE id = %s",
                 (notificacion_id,),
             )
+            eliminada = cursor.rowcount > 0
 
         conn.commit()
-        flash(request, "Alerta eliminada.", "exito")
+        if eliminada:
+            flash(request, "Alerta eliminada.", "exito")
+        else:
+            flash(request, "No se encontró esa alerta.", "error")
 
     except Exception:
         conn.rollback()

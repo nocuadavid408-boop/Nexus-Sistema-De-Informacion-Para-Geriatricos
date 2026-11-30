@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
-{% block title %}Notificaciones{% endblock %}
+{% block title %}Alertas{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
   <div>
-    <h1>🔔 Notificaciones y Alertas</h1>
+    <h1>🔔 Alertas</h1>
     <p class="page-subtitle">{{ notificaciones|length }} alerta(s) sonada(s)</p>
   </div>
 </div>
@@ -41,13 +41,15 @@
 
     <div class="td-acciones d-flex gap-2 mt-2">
       {% if n['estado'] == 'Pendiente' %}
-      <a href="{{ url_for('completar_notificacion', notificacion_id=n['id']) }}"
-         class="btn btn-sm btn-outline-success">✔ Completar</a>
+      <form method="POST" action="{{ url_for('completar_notificacion', notificacion_id=n['id']) }}" class="form-accion">
+        <button type="submit" class="btn btn-sm btn-outline-success">✔ Completar</button>
+      </form>
       {% endif %}
       {% if session.rol == 'Administrador' %}
-      <a href="{{ url_for('eliminar_notificacion', notificacion_id=n['id']) }}"
-         class="btn btn-sm btn-outline-danger btn-eliminar"
-         onclick="return confirm('¿Eliminar esta alerta?')">🗑️</a>
+      <form method="POST" action="{{ url_for('eliminar_notificacion', notificacion_id=n['id']) }}" class="form-accion"
+            onsubmit="return confirm('¿Eliminar esta alerta?')">
+        <button type="submit" class="btn btn-sm btn-outline-danger btn-eliminar" title="Eliminar">🗑️</button>
+      </form>
       {% endif %}
     </div>
 

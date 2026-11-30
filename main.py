@@ -6,9 +6,8 @@ Aplicación FastAPI con conexión a MySQL.
 """
 
 import asyncio
-from contextlib import asynccontextmanager
-
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -17,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from core.auth import RedirectException
-from core.config import SECRET_KEY, STATIC_DIR
+from core.config import SECRET_KEY, SESION_HORAS, SESION_SOLO_HTTPS, STATIC_DIR
 from core.tasks import tarea_notificaciones_automaticas
 from database.connection import comprobar_esquema
 from database.schema import sincronizar_personal
@@ -93,7 +92,13 @@ app = FastAPI(
     openapi_url="/docs/openapi.json",   # el esquema también queda bajo /docs; la raíz no expone nada de la API
 )
 
-app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SECRET_KEY,
+    max_age=SESION_HORAS * 3600,     # la sesión vence sola (por defecto, 12 horas = un turno)
+    same_site="lax",                 # el navegador no envía la cookie en formularios de otros sitios
+    https_only=SESION_SOLO_HTTPS,    # NEXUS_HTTPS_ONLY=1 en el servidor con certificado
+)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 

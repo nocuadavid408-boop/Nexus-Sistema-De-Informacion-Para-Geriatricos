@@ -55,7 +55,7 @@
           <div class="grupo-input">
             <label class="form-label">Fecha de ingreso *</label>
             <input type="date" name="fecha_ingreso" class="form-control"
-                   value="{{ datos.get('fecha_ingreso', '') }}" required>
+                   value="{{ datos.get('fecha_ingreso', '') }}" max="{{ hoy_iso() }}" required>
           </div>
         </div>
         <div class="col-md-4">
@@ -143,8 +143,9 @@
         <div class="col-md-6 d-flex align-items-end">
           <p class="page-subtitle mb-2">
             🔗 Escribe aquí el mismo nombre de usuario con el que el familiar creó su
-            cuenta (rol Familiar). Así queda vinculado el residente con esa cuenta y,
-            al iniciar sesión, el familiar solo verá la información de este adulto mayor.
+            cuenta (rol Familiar). El sistema revisa que esa cuenta exista; así queda
+            vinculado el residente y, al iniciar sesión, el familiar solo verá la
+            información de este adulto mayor.
           </p>
         </div>
       </div>

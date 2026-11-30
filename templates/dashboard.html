@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <h1>Bienvenido, {{ session.nombre }} 👋</h1>
+    <h1>Bienvenido, {{ session.nombre or session.username }} 👋</h1>
     <p class="page-subtitle">Panel principal del Sistema Nexus — Hogar Geriátrico</p>
   </div>
 </div>
@@ -32,7 +32,7 @@
     <div class="stat-card">
       <div class="stat-icon">🔔</div>
       <div class="stat-number">{{ total_notificaciones_pendientes }}</div>
-      <div class="stat-label">Notificaciones pendientes</div>
+      <div class="stat-label">Alertas pendientes</div>
     </div>
   </div>
 
@@ -93,7 +93,7 @@
     <div class="col-6 col-md-4 col-lg-3">
       <a href="{{ url_for('lista_medicamentos') }}" class="action-card">
         <span class="action-icon">💊</span>
-        <span class="action-label">Gestionar Medicamentos</span>
+        <span class="action-label">Gestionar medicamentos</span>
       </a>
     </div>
 
@@ -107,14 +107,14 @@
     <div class="col-6 col-md-4 col-lg-3">
       <a href="{{ url_for('lista_historial') }}" class="action-card">
         <span class="action-icon">📜</span>
-        <span class="action-label">Historial de actividades</span>
+        <span class="action-label">Historial de atención</span>
       </a>
     </div>
 
     <div class="col-6 col-md-4 col-lg-3">
       <a href="{{ url_for('lista_notificaciones') }}" class="action-card">
         <span class="action-icon">🔔</span>
-        <span class="action-label">Notificaciones y alertas</span>
+        <span class="action-label">Alertas</span>
       </a>
     </div>
 

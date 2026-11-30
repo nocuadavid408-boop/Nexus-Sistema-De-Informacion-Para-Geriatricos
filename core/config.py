@@ -1,13 +1,16 @@
 """
-Configuración central del proyecto: rutas base, ubicación de la base de
-datos, directorios de estáticos/plantillas y parámetros generales.
+Configuración central del proyecto: rutas base, directorios de estáticos y
+plantillas, clave de sesión, correo y parámetros generales.
+
+Todo lo que cambia entre un computador local y el servidor se lee de
+variables de entorno (ver deploy/nexus.env.example); la conexión a MySQL
+está en database/connection.py.
 """
 
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATABASE = os.path.join(BASE_DIR, "nexus.db")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
@@ -16,6 +19,15 @@ TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 # NEXUS_SECRET_KEY; el valor por defecto solo es válido para desarrollo
 # local y nunca debería usarse en un despliegue real.
 SECRET_KEY = os.environ.get("NEXUS_SECRET_KEY", "nexus_sena_3407184_2026")
+
+# Duración de la sesión (horas) y cookie solo por HTTPS. En el servidor con
+# certificado se recomienda NEXUS_HTTPS_ONLY=1.
+SESION_HORAS = int(os.environ.get("NEXUS_SESION_HORAS", "12"))
+SESION_SOLO_HTTPS = os.environ.get("NEXUS_HTTPS_ONLY", "0") == "1"
+
+# Muestra en la pantalla de inicio de sesión el recuadro con los usuarios de
+# prueba. Útil en desarrollo y en la sustentación; en producción debe ser 0.
+MOSTRAR_ACCESOS_PRUEBA = os.environ.get("NEXUS_DEMO", "1") == "1"
 
 # Roles con acceso operativo (gestión de residentes, personal, horarios,
 # medicamentos, historial y notificaciones). El rol Familiar queda excluido

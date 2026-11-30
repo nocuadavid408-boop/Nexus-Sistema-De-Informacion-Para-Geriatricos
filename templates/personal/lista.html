@@ -67,9 +67,12 @@
               </a>
               <a href="{{ url_for('editar_personal', personal_id=p.id) }}"
                  class="btn btn-sm btn-outline-secondary btn-editar">✏️</a>
-              <a href="{{ url_for('eliminar_personal', personal_id=p.id) }}"
-                 class="btn btn-sm btn-outline-danger btn-eliminar"
-                 onclick="return confirm('¿Eliminar a {{ p.nombre }}?')">🗑️</a>
+              {% if not p.usuario_id %}
+              <form method="POST" action="{{ url_for('eliminar_personal', personal_id=p.id) }}" class="form-accion"
+                    onsubmit='return confirm({{ ("¿Eliminar a " ~ p.nombre ~ "?")|tojson }})'>
+                <button type="submit" class="btn btn-sm btn-outline-danger btn-eliminar" title="Eliminar">🗑️</button>
+              </form>
+              {% endif %}
             </div>
           </td>
         </tr>

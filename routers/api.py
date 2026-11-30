@@ -16,7 +16,7 @@ from typing import List, Optional
 import pymysql
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.acceso import ids_visibles, nombre_para_registro, puede_ver_residente
 from core.agenda import puede_editar_agenda, puede_ver_agenda
@@ -24,7 +24,7 @@ from core.auth import cuidador_activo, sesion_operativa
 from core import residentes as core_residentes
 from core.config import STAFF_ROLES
 from core.itinerario import (
-    TIPOS, categorias, detalle_entrada, dia, eliminar, fechas_validas, guardar,
+    TIPOS, categorias, detalle_entrada, dia, eliminar, esta_marcada, fechas_validas, guardar,
     horas_validas, item_existe, items_de_categoria, listado, marcar, _lista,
 )
 from core.security import hash_password
@@ -71,8 +71,9 @@ class ResidenteOut(BaseModel):
 class ResidenteIn(BaseModel):
     nombre: str = Field(..., min_length=2, max_length=255, examples=["María Pérez"])
     documento: str = Field(..., min_length=3, max_length=100, examples=["41234567"])
-    edad: Optional[int] = Field(None, ge=0, le=130, examples=[82])
-    fecha_ingreso: Optional[date] = Field(None, examples=["2026-01-15"])
+    edad: Optional[int] = Field(None, ge=1, le=120, examples=[82])
+    fecha_ingreso: Optional[date] = Field(None, examples=["2026-01-15"],
+                                          description="No puede ser posterior a hoy.")
     habitacion: Optional[str] = Field(None, max_length=100, examples=["204"])
     diagnostico: Optional[str] = Field(None, examples=["Hipertensión"])
     medicamentos: Optional[str] = Field(None, examples=["Losartán 50 mg"])
@@ -82,6 +83,13 @@ class ResidenteIn(BaseModel):
     familiar_telefono: Optional[str] = Field(None, max_length=100)
     familiar_username: Optional[str] = Field(
         None, max_length=191, description="Usuario (rol Familiar) vinculado al residente.")
+
+    @field_validator("fecha_ingreso")
+    @classmethod
+    def _fecha_no_futura(cls, v):
+        if v is not None and v > date.today():
+            raise ValueError("La fecha de ingreso no puede ser posterior a hoy.")
+        return v
 
 
 class CategoriaOut(BaseModel):
@@ -222,6 +230,7 @@ def api_admin(session=Depends(api_user)):
 R401 = {401: {"model": Error, "description": "Sin sesión iniciada."}}
 R403 = {403: {"model": Error, "description": "Sin permiso para esta operación."}}
 R404 = {404: {"model": Error, "description": "No encontrado."}}
+R422 = {422: {"description": "Datos no válidos (formato, fecha futura, usuario familiar inexistente…)."}}
 
 
 def _bd():
@@ -325,13 +334,15 @@ def _datos_residente(d: ResidenteIn) -> dict:
 
 @router.post("/residentes", response_model=ResidenteOut, status_code=201, tags=["Residentes"],
              summary="Registrar un residente (solo admin)",
-             responses={**R401, **R403,
+             responses={**R401, **R403, **R422,
                         409: {"model": Error, "description": "El documento ya está registrado."}})
 def crear_residente(datos: ResidenteIn, session=Depends(api_admin), conn=Depends(_bd)):
     """Inserta en `residentes` (MySQL) con la misma lógica que el formulario web."""
     d = _datos_residente(datos)
     if core_residentes.documento_en_uso(conn, d["documento"]):
         raise HTTPException(409, "Ya existe un residente con ese número de documento.")
+    if not core_residentes.familiar_valido(conn, d["familiar_username"]):
+        raise HTTPException(422, core_residentes.MENSAJE_FAMILIAR_INVALIDO)
     try:
         nuevo = core_residentes.crear(conn, d)
         conn.commit()
@@ -348,7 +359,7 @@ def crear_residente(datos: ResidenteIn, session=Depends(api_admin), conn=Depends
 
 @router.put("/residentes/{residente_id}", response_model=ResidenteOut, tags=["Residentes"],
             summary="Actualizar un residente (solo admin)",
-            responses={**R401, **R403, **R404,
+            responses={**R401, **R403, **R404, **R422,
                        409: {"model": Error, "description": "El documento ya está registrado."}})
 def actualizar_residente(residente_id: int, datos: ResidenteIn,
                          session=Depends(api_admin), conn=Depends(_bd)):
@@ -359,6 +370,8 @@ def actualizar_residente(residente_id: int, datos: ResidenteIn,
             raise HTTPException(404, "Residente no encontrado.")
     if core_residentes.documento_en_uso(conn, d["documento"], excluir_id=residente_id):
         raise HTTPException(409, "Ya existe otro residente con ese número de documento.")
+    if not core_residentes.familiar_valido(conn, d["familiar_username"]):
+        raise HTTPException(422, core_residentes.MENSAJE_FAMILIAR_INVALIDO)
     try:
         core_residentes.actualizar(conn, residente_id, d)
         conn.commit()
@@ -547,9 +560,10 @@ def marcar_hora(itinerario_id: int, datos: CheckIn, session=Depends(api_staff), 
     if not fila or not puede_editar_agenda(conn, session, fila["residente_id"]):
         raise HTTPException(403, "No tienes permiso.")
     try:
+        ya_estaba = esta_marcada(conn, itinerario_id, datos.hora)
         if not marcar(conn, itinerario_id, datos.hora, datos.completado, session["user_id"]):
             raise HTTPException(422, "Esa hora no existe en el itinerario.")
-        if datos.completado:
+        if datos.completado and not ya_estaba:
             d = detalle_entrada(conn, itinerario_id)
             registrar_en_historial(
                 conn, fecha=d["fecha"].isoformat(), hora=datetime.now().strftime("%H:%M"),

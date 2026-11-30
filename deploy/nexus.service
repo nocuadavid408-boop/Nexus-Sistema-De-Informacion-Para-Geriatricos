@@ -1,0 +1,23 @@
+# Nexus como servicio de systemd.
+# Instalar:  sudo cp nexus.service /etc/systemd/system/nexus.service
+#            sudo systemctl daemon-reload && sudo systemctl enable --now nexus
+[Unit]
+Description=Nexus - Sistema de Informacion para Hogares Geriatricos
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=nexus
+Group=nexus
+WorkingDirectory=/opt/nexus/Nexus
+EnvironmentFile=/etc/nexus/nexus.env
+# Las alertas usan la hora del servidor: debe ser la de Colombia.
+Environment=TZ=America/Bogota
+# Un solo proceso (--workers 1): con varios, las alertas automáticas saldrían repetidas.
+ExecStart=/opt/nexus/Nexus/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

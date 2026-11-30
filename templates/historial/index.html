@@ -5,7 +5,7 @@
 
 <div class="page-header">
   <div>
-    <h1>📜 Historial de Actividades</h1>
+    <h1>📜 Historial de atención</h1>
     <p class="page-subtitle">
       {{ historial|length }} registro(s) guardado(s) automáticamente
     </p>
@@ -13,10 +13,49 @@
 </div>
 
 <p class="page-subtitle" style="margin:-8px 0 18px;">
-  Este historial se llena solo: cada vez que registras un horario/actividad
-  o un medicamento, queda guardado aquí al instante con su fecha y residente.
+  Este historial se llena solo: cada vez que alguien marca ✓ un medicamento o una
+  actividad en la Agenda o en el panel, queda guardado aquí con la fecha, la hora,
+  el residente y quién lo hizo. Los registros no se pueden editar.
   {% if session.rol != 'Administrador' %}Solo ves lo que registraste tú de tus residentes asignados.{% endif %}
 </p>
+
+<!-- FILTROS -->
+<form method="GET" action="{{ url_for('lista_historial') }}" class="contenedor" style="padding:18px 22px;margin-bottom:18px;">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="f-residente">Residente</label>
+      <select id="f-residente" name="residente" class="form-select">
+        <option value="">Todos</option>
+        {% for r in opciones_residentes %}
+        <option value="{{ r }}" {% if filtros.residente == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if session.rol == 'Administrador' %}
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="f-cuidador">Cuidador</label>
+      <select id="f-cuidador" name="cuidador" class="form-select">
+        <option value="">Todos</option>
+        {% for c in opciones_cuidadores %}
+        <option value="{{ c }}" {% if filtros.cuidador == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="f-desde">Desde</label>
+      <input id="f-desde" type="date" name="desde" class="form-control" value="{{ filtros.desde }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="f-hasta">Hasta</label>
+      <input id="f-hasta" type="date" name="hasta" class="form-control" value="{{ filtros.hasta }}">
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-principal">Filtrar</button>
+      {% if hay_filtros %}<a href="{{ url_for('lista_historial') }}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </div>
+  </div>
+</form>
 
 <!-- TABLA -->
 {% if historial %}
@@ -45,9 +84,10 @@
           {% if session.rol == 'Administrador' %}<td>{{ h['cuidador'] }}</td>{% endif %}
           <td>
             {% if session.rol == 'Administrador' %}
-            <a href="{{ url_for('eliminar_historial', historial_id=h['id']) }}"
-               class="btn btn-sm btn-outline-danger btn-eliminar"
-               onclick="return confirm('¿Eliminar este registro del historial?')">🗑️</a>
+            <form method="POST" action="{{ url_for('eliminar_historial', historial_id=h['id']) }}" class="form-accion"
+                  onsubmit="return confirm('¿Eliminar este registro del historial? Úselo solo para errores evidentes.')">
+              <button type="submit" class="btn btn-sm btn-outline-danger btn-eliminar" title="Eliminar">🗑️</button>
+            </form>
             {% endif %}
           </td>
         </tr>
@@ -59,10 +99,14 @@
 {% else %}
 <div class="contenedor">
   <div class="vacio text-center py-5">
+    {% if hay_filtros %}
+    <p>No hay registros que coincidan con los filtros.</p>
+    {% else %}
     <p>Aún no hay registros en el historial.</p>
     <p class="text-muted" style="font-size:0.85rem;margin-top:8px">
-      Se irán guardando automáticamente desde Horarios y Medicamentos.
+      Se guardan solos cada vez que alguien marca ✓ en la Agenda o en el panel.
     </p>
+    {% endif %}
   </div>
 </div>
 {% endif %}

@@ -1,6 +1,8 @@
 """
-Itinerario diario + catálogos en cascada.
-Reutiliza los helpers que ya existen en el proyecto (core.agenda, core.auth).
+Itinerario diario (RF03, RF04, RF06) + catálogos en cascada (RF19).
+Endpoints JSON que usan las pantallas de Crear, Agenda y Mi panel:
+programar, leer un día, marcar ✓/✗, observaciones del día y eliminar.
+Reutiliza los helpers del núcleo (core.itinerario, core.agenda, core.auth).
 """
 from datetime import date, datetime
 
@@ -11,8 +13,8 @@ from core.acceso import nombre_para_registro
 from core.agenda import puede_editar_agenda, puede_ver_agenda
 from core.auth import login_required, staff_required
 from core.itinerario import (
-    TIPOS, categorias, detalle_entrada, dia, eliminar, fechas_validas, guardar,
-    horas_validas, item_existe, items_de_categoria, marcar,
+    TIPOS, categorias, detalle_entrada, dia, eliminar, esta_marcada, fechas_validas,
+    guardar, horas_validas, item_existe, items_de_categoria, marcar,
 )
 from core.templates import flash
 from database.connection import get_db
@@ -130,9 +132,10 @@ async def itinerario_check(request: Request, itinerario_id: int, session=Depends
             fila = c.fetchone()
         if not fila or not puede_editar_agenda(conn, session, fila["residente_id"]):
             return _err("No tienes permiso.", 403)
+        ya_estaba = esta_marcada(conn, itinerario_id, hora)
         if not marcar(conn, itinerario_id, hora, estado == "completado", session["user_id"]):
             return _err("Esa hora no existe en el itinerario.")
-        if estado == "completado":
+        if estado == "completado" and not ya_estaba:
             d = detalle_entrada(conn, itinerario_id)
             registrar_en_historial(
                 conn, fecha=d["fecha"].isoformat(), hora=datetime.now().strftime("%H:%M"),
@@ -177,8 +180,8 @@ async def itinerario_obs(request: Request, residente_id: int, fecha: str,
 @router.post("/itinerario/{residente_id}/eliminar", name="itinerario_eliminar")
 async def itinerario_eliminar(request: Request, residente_id: int, session=Depends(staff_required)):
     f = await request.form()
-    destino = f.get("volver") or str(request.url_for("agenda_inicio"))
-    if not destino.startswith("/"):                       # evita redirecciones a otros sitios
+    destino = f.get("volver") or ""
+    if not destino.startswith("/") or destino.startswith("//"):   # solo rutas de Nexus
         destino = str(request.url_for("agenda_inicio"))
     conn = get_db()
     try:

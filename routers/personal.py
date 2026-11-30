@@ -1,7 +1,8 @@
 
 """
-PERSONAL Y ASIGNACIONES DE RESIDENTES
-Gestión compatible con MySQL.
+PERSONAL (RF07) Y PANEL DEL CUIDADOR (RF06)
+- Administrador: registra, edita, activa/inactiva y elimina fichas de personal.
+- Cuidador: /personal lo lleva a su propio panel con la ruta del día.
 """
 
 from datetime import date
@@ -12,6 +13,7 @@ from fastapi.responses import RedirectResponse
 from core.itinerario import ruta_personal
 from core.auth import admin_required, staff_required
 from core.templates import flash, render
+from core.validaciones import TURNOS, correo_valido, telefono_valido
 from database.connection import get_db
 
 router = APIRouter()
@@ -64,6 +66,27 @@ def obtener_cuentas_cuidador(conn, personal_id=None):
         """,
         (personal_id if personal_id is not None else -1,),
     )
+
+
+def errores_formulario(form):
+    """Validación en el servidor del formulario de personal."""
+    nombre = form.get("nombre", "").strip()
+    turno = form.get("turno", "").strip()
+    correo = form.get("correo", "").strip()
+    telefono = form.get("telefono", "").strip()
+    errores = []
+    if not nombre or turno not in TURNOS:
+        errores.append("Verifica el nombre y el turno.")
+    if correo and not correo_valido(correo):
+        errores.append("El correo electrónico no es válido.")
+    if telefono and not telefono_valido(telefono):
+        errores.append("El teléfono debe tener entre 7 y 20 dígitos.")
+    return errores
+
+
+def avisar(request, errores):
+    for error in errores:
+        flash(request, error, "error")
 
 
 # ---------------------------------------------------------
@@ -160,8 +183,9 @@ async def registrar_personal_submit(
     turno = form.get("turno", "").strip()
     usuario_id = form.get("usuario_id") or None
 
-    if not nombre or turno not in ("Mañana", "Tarde", "Noche"):
-        flash(request, "Verifica el nombre y el turno.", "error")
+    errores = errores_formulario(form)
+    if errores:
+        avisar(request, errores)
         return RedirectResponse(
             request.url_for("registrar_personal"),
             status_code=303,
@@ -299,8 +323,9 @@ async def editar_personal_submit(
     turno = form.get("turno", "").strip()
     usuario_id = form.get("usuario_id") or None
 
-    if not nombre or turno not in ("Mañana", "Tarde", "Noche"):
-        flash(request, "Verifica el nombre y el turno.", "error")
+    errores = errores_formulario(form)
+    if errores:
+        avisar(request, errores)
         return RedirectResponse(
             request.url_for("editar_personal", personal_id=personal_id),
             status_code=303,
@@ -320,9 +345,23 @@ async def editar_personal_submit(
     try:
         actual = consultar_uno(
             conn,
-            "SELECT id FROM personal WHERE id = %s",
+            "SELECT id, usuario_id FROM personal WHERE id = %s",
             (personal_id,),
         )
+
+        # Una cuenta de cuidador siempre conserva su ficha: si se desvincula,
+        # al reiniciar Nexus se le crearía otra activa y recuperaría el acceso.
+        if actual and actual["usuario_id"] and usuario_id_num != actual["usuario_id"]:
+            flash(
+                request,
+                "Esta ficha está vinculada a una cuenta de cuidador y no se puede "
+                "cambiar de cuenta. Para quitarle el acceso, márquelo como Inactivo.",
+                "error",
+            )
+            return RedirectResponse(
+                request.url_for("editar_personal", personal_id=personal_id),
+                status_code=303,
+            )
 
         if not actual:
             flash(
@@ -413,7 +452,7 @@ async def editar_personal_submit(
 # ELIMINAR PERSONAL
 # ---------------------------------------------------------
 
-@router.get(
+@router.post(
     "/personal/eliminar/{personal_id}",
     name="eliminar_personal",
 )
@@ -427,7 +466,12 @@ async def eliminar_personal(
     try:
         personal = consultar_uno(
             conn,
-            "SELECT id FROM personal WHERE id = %s",
+            """
+            SELECT p.id, u.username
+            FROM personal p
+            LEFT JOIN usuarios u ON u.id = p.usuario_id
+            WHERE p.id = %s
+            """,
             (personal_id,),
         )
 
@@ -435,6 +479,22 @@ async def eliminar_personal(
             flash(
                 request,
                 "Miembro del personal no encontrado.",
+                "error",
+            )
+            return RedirectResponse(
+                request.url_for("lista_personal"),
+                status_code=303,
+            )
+
+        # La ficha de una cuenta de cuidador no se borra suelta: se inactiva
+        # (quita el acceso y conserva el historial) o se elimina la cuenta
+        # completa desde Usuarios.
+        if personal["username"]:
+            flash(
+                request,
+                f"Esta ficha pertenece a la cuenta «{personal['username']}». "
+                "Para quitarle el acceso, márquelo como Inactivo; para borrarlo "
+                "del todo, elimine la cuenta en Administración → Usuarios.",
                 "error",
             )
             return RedirectResponse(

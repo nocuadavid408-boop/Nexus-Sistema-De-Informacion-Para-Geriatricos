@@ -1,5 +1,0 @@
-/* Los estilos de la agenda (ag-*, cal-*, nx-*) viven ahora en nexus.css.
-   Este archivo solo conserva reglas que no se usan en otra parte. */
-.ag-fila[data-tipo=Nota] { border-left-color: var(--purple); }
-.ag-nota-form { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
-@media (max-width: 520px) { .ag-nota-form { grid-template-columns: 1fr; } }

@@ -2,6 +2,7 @@
 Itinerario diario: UNA fila por (residente, fecha, medicamento|actividad)
 con las horas en un arreglo JSON. El ✓ de cada hora vive en itinerario_checks.
 """
+import calendar as _cal
 import json
 import re
 from datetime import date
@@ -149,6 +150,14 @@ def dia(conn, residente_id, fecha):
     return sorted(salida, key=lambda e: (e["hora"], e["id"]))
 
 
+def esta_marcada(conn, itinerario_id, hora) -> bool:
+    """True si esa hora ya tiene ✓ (sirve para no repetir el registro en el historial)."""
+    with conn.cursor() as c:
+        c.execute("SELECT 1 FROM itinerario_checks WHERE itinerario_id=%s AND hora=%s",
+                  (itinerario_id, hora))
+        return c.fetchone() is not None
+
+
 def marcar(conn, itinerario_id, hora, completado, user_id):
     """✓ = inserta el check; ✗ = lo borra. Solo si la hora existe en el JSON."""
     with conn.cursor() as c:
@@ -170,9 +179,6 @@ def marcar(conn, itinerario_id, hora, completado, user_id):
 # ============================================================
 # Consultas para las pantallas (calendario, módulos, panel, PDF)
 # ============================================================
-import calendar as _cal
-from datetime import timedelta
-
 
 def resumen_mes(conn, residente_id, anio, mes):
     """{ '2026-10-21': {'total': 4, 'hechos': 2}, ... } (una unidad = una hora)."""
@@ -322,27 +328,24 @@ def programados_en(conn, fecha, hora):
     return out
 
 
-def actividades_planas(conn, residente_id=None, personal_nombre=None):
-    """Una fila por (actividad, día, hora): para PDF y vista del familiar."""
+def actividades_planas(conn, residente_id, personal_id=None, desde=None):
+    """Una fila por (actividad, día, hora) de un residente: para la vista del
+    familiar y el reporte PDF. Con `personal_id` solo deja las que tiene a
+    cargo ese cuidador (o sin responsable); con `desde`, de esa fecha en adelante."""
     sql = """
-        SELECT i.fecha, i.horas, a.nombre AS actividad, r.nombre AS residente,
-               p.nombre AS cuidador
+        SELECT i.fecha, i.horas, a.nombre AS actividad
         FROM itinerario_diario i
         JOIN actividades a ON a.id = i.actividad_id
-        JOIN residentes r  ON r.id = i.residente_id
-        LEFT JOIN personal p ON p.id = i.personal_id
-        WHERE i.tipo='actividad'"""
-    params = []
-    if residente_id is not None:
-        sql += " AND i.residente_id=%s"; params.append(residente_id)
-    if personal_nombre is not None:
-        sql += (" AND (LOWER(TRIM(p.nombre))=LOWER(TRIM(%s)) OR (i.personal_id IS NULL AND i.residente_id IN"
-                " (SELECT ag.residente_id FROM asignaciones ag JOIN personal pp ON pp.id=ag.personal_id"
-                " WHERE LOWER(TRIM(pp.nombre))=LOWER(TRIM(%s)))))")
-        params += [personal_nombre, personal_nombre]
+        WHERE i.tipo = 'actividad' AND i.residente_id = %s"""
+    params = [residente_id]
+    if personal_id is not None:
+        sql += " AND (i.personal_id = %s OR i.personal_id IS NULL)"
+        params.append(personal_id)
+    if desde is not None:
+        sql += " AND i.fecha >= %s"
+        params.append(desde)
     with conn.cursor() as c:
-        c.execute(sql + " ORDER BY i.fecha, r.nombre", tuple(params))
+        c.execute(sql + " ORDER BY i.fecha", tuple(params))
         filas = c.fetchall()
-    return [{"fecha": f["fecha"].isoformat(), "hora": h, "actividad": f["actividad"],
-             "residente": f["residente"], "cuidador": f["cuidador"]}
+    return [{"fecha": f["fecha"].isoformat(), "hora": h, "actividad": f["actividad"]}
             for f in filas for h in sorted(_lista(f["horas"]))]

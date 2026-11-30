@@ -159,10 +159,6 @@ h2 { font-size: 1.15rem; }
 .menu-sub .menu-item.active::before { display: none; }
 .menu-sub .menu-item.active .mi-ico { background: var(--tone); color: #06112e; box-shadow: 0 4px 14px color-mix(in srgb, var(--tone) 45%, transparent); }
 
-.menu-title {
-  margin: 18px 12px 6px; font-size: .7rem; font-weight: 600;
-  letter-spacing: .08em; text-transform: uppercase; color: var(--txt-muted);
-}
 .menu-badge {
   margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px;
   background: var(--danger-solid); color: #fff; font-size: .72rem; font-weight: 600; text-align: center;
@@ -269,7 +265,6 @@ body.menu-movil-abierto { overflow: hidden; }
 .badge-ok   { background: var(--success-soft); color: var(--success); font-weight: 500; font-size: .72rem; }
 .badge-warn { background: var(--danger-soft);  color: var(--danger);  font-weight: 500; font-size: .72rem; }
 .txt-alerta { color: var(--danger) !important; }
-.action-peligro, .action-peligro .action-label { color: var(--danger) !important; }
 .turno-badge, .estado-activo, .estado-inactivo, .estado-badge, .notif-estado, .med-count-badge, .sf-doc-badge, .sf-readonly-badge, .sf-fecha-badge {
   display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .76rem; font-weight: 500;
   background: var(--primary-soft); color: var(--primary);
@@ -648,3 +643,8 @@ input[type="date"], input[type="time"] { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Formularios de una sola acción (eliminar, completar, cerrar sesión): se ven como botones en línea */
+.form-accion { display: inline; margin: 0; }
+.form-accion button { cursor: pointer; }
+button.sidebar-logout { border: 0; background: transparent; }

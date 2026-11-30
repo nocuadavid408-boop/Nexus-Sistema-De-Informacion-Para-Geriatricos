@@ -2,7 +2,6 @@
 {% block title %}Panel — {{ personal.nombre }}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/agenda.css') }}">
 <!-- Panel en cuasi tiempo real: se refresca automáticamente cada 30s (RF06) -->
 <meta http-equiv="refresh" content="30">
 {% endblock %}
@@ -90,10 +89,11 @@
 <!-- ACCIONES -->
 <div class="acciones-form">
   <a href="{{ url_for('lista_personal') }}" class="btn-cancelar">← Volver</a>
-  {% if session.rol == 'Administrador' %}
-  <a href="{{ url_for('eliminar_personal', personal_id=personal.id) }}"
-     class="btn-eliminar"
-     onclick="return confirm('¿Eliminar a {{ personal.nombre }}?')">🗑️ Eliminar</a>
+  {% if session.rol == 'Administrador' and not personal.usuario_id %}
+  <form method="POST" action="{{ url_for('eliminar_personal', personal_id=personal.id) }}" class="form-accion"
+        onsubmit='return confirm({{ ("¿Eliminar a " ~ personal.nombre ~ "?")|tojson }})'>
+    <button type="submit" class="btn-eliminar">🗑️ Eliminar</button>
+  </form>
   {% endif %}
 </div>
 
