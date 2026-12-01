@@ -29,7 +29,7 @@
             <label class="form-label">Nombre completo *</label>
             <input type="text" name="nombre" class="form-control"
                    placeholder="Ej: María García López"
-                   value="{{ datos.get('nombre', '') }}" required>
+                   value="{{ datos.get('nombre') if datos.get('nombre') is not none else '' }}" required>
           </div>
         </div>
         <div class="col-md-6">
@@ -37,7 +37,7 @@
             <label class="form-label">Número de documento *</label>
             <input type="text" name="documento" class="form-control"
                    placeholder="Ej: 1234567890"
-                   value="{{ datos.get('documento', '') }}" required>
+                   value="{{ datos.get('documento') if datos.get('documento') is not none else '' }}" required>
           </div>
         </div>
       </div>
@@ -48,14 +48,14 @@
             <label class="form-label">Edad *</label>
             <input type="number" name="edad" class="form-control"
                    placeholder="Ej: 78" min="1" max="120"
-                   value="{{ datos.get('edad', '') }}" required>
+                   value="{{ datos.get('edad') if datos.get('edad') is not none else '' }}" required>
           </div>
         </div>
         <div class="col-md-4">
           <div class="grupo-input">
             <label class="form-label">Fecha de ingreso *</label>
             <input type="date" name="fecha_ingreso" class="form-control"
-                   value="{{ datos.get('fecha_ingreso', '') }}" max="{{ hoy_iso() }}" required>
+                   value="{{ datos.get('fecha_ingreso') if datos.get('fecha_ingreso') is not none else '' }}" max="{{ hoy_iso() }}" required>
           </div>
         </div>
         <div class="col-md-4">
@@ -63,7 +63,7 @@
             <label class="form-label">Habitación *</label>
             <input type="text" name="habitacion" class="form-control"
                    placeholder="Ej: 101-A"
-                   value="{{ datos.get('habitacion', '') }}" required>
+                   value="{{ datos.get('habitacion') if datos.get('habitacion') is not none else '' }}" required>
           </div>
         </div>
       </div>
@@ -77,7 +77,7 @@
         <label class="form-label">Diagnóstico principal</label>
         <textarea name="diagnostico" class="form-control"
                   placeholder="Ej: Hipertensión, Diabetes tipo 2..."
-                  rows="2">{{ datos.get('diagnostico', '') }}</textarea>
+                  rows="2">{{ datos.get('diagnostico') if datos.get('diagnostico') is not none else '' }}</textarea>
       </div>
 
       <div class="row g-3">
@@ -86,7 +86,7 @@
             <label class="form-label">Medicamentos actuales</label>
             <textarea name="medicamentos" class="form-control"
                       placeholder="Ej: Metformina 500mg, Losartán 50mg..."
-                      rows="2">{{ datos.get('medicamentos', '') }}</textarea>
+                      rows="2">{{ datos.get('medicamentos') if datos.get('medicamentos') is not none else '' }}</textarea>
           </div>
         </div>
         <div class="col-md-6">
@@ -94,7 +94,7 @@
             <label class="form-label">Alergias conocidas</label>
             <textarea name="alergias" class="form-control"
                       placeholder="Ej: Penicilina, Ibuprofeno..."
-                      rows="2">{{ datos.get('alergias', '') }}</textarea>
+                      rows="2">{{ datos.get('alergias') if datos.get('alergias') is not none else '' }}</textarea>
           </div>
         </div>
       </div>
@@ -110,7 +110,7 @@
             <label class="form-label">Nombre del familiar *</label>
             <input type="text" name="familiar_nombre" class="form-control"
                    placeholder="Ej: Carlos García"
-                   value="{{ datos.get('familiar_nombre', '') }}" required>
+                   value="{{ datos.get('familiar_nombre') if datos.get('familiar_nombre') is not none else '' }}" required>
           </div>
         </div>
         <div class="col-md-4">
@@ -118,7 +118,7 @@
             <label class="form-label">Parentesco *</label>
             <input type="text" name="familiar_parentesco" class="form-control"
                    placeholder="Ej: Hijo, Hija..."
-                   value="{{ datos.get('familiar_parentesco', '') }}" required>
+                   value="{{ datos.get('familiar_parentesco') if datos.get('familiar_parentesco') is not none else '' }}" required>
           </div>
         </div>
         <div class="col-md-4">
@@ -126,7 +126,7 @@
             <label class="form-label">Teléfono *</label>
             <input type="tel" name="familiar_telefono" class="form-control"
                    placeholder="Ej: 3001234567"
-                   value="{{ datos.get('familiar_telefono', '') }}" required>
+                   value="{{ datos.get('familiar_telefono') if datos.get('familiar_telefono') is not none else '' }}" required>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@
             <label class="form-label">Usuario del familiar (cuenta del sistema)</label>
             <input type="text" name="familiar_username" class="form-control"
                    placeholder="Ej: carlos_garcia"
-                   value="{{ datos.get('familiar_username', '') }}">
+                   value="{{ datos.get('familiar_username') if datos.get('familiar_username') is not none else '' }}">
           </div>
         </div>
         <div class="col-md-6 d-flex align-items-end">

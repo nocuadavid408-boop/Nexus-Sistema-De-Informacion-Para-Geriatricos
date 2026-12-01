@@ -6,13 +6,16 @@ día y hora, alertas automáticas con sonido, historial de atención y una
 vista de solo lectura para los familiares. Tiene tres roles: Administrador,
 Cuidador y Familiar.
 
-Construido con **FastAPI** + **MySQL / MariaDB** + **Jinja2** + **Bootstrap 5**.
+Construido con **FastAPI** + **MySQL + **Jinja2** + **Bootstrap 5**.
 
 Proyecto del programa **Tecnólogo en Análisis y Desarrollo de Software — SENA**
 (Centro de Gestión de Mercados, Logística y Tecnologías de la Información, ficha 3407184).
 
-**Equipo Nexus:** Dilan Santiago Carreño Cardozo · Susan Valeria López Rodríguez ·
-Jarek Nicolás Luque Aguirre · Joshua David Nocua Carrillo.
+**Equipo Nexus:** 
+Dilan Santiago Carreño Cardozo ·
+Susan Valeria López Rodríguez ·
+Jarek Nicolás Luque Aguirre · 
+Joshua David Nocua Carrillo.
 
 ---
 
@@ -107,7 +110,10 @@ La plantilla completa está en `deploy/nexus.env.example`.
 
 **Reglas del servidor:** la hora del sistema debe ser la de Colombia
 (`America/Bogota`) y Uvicorn debe correr con **un solo proceso** (`--workers 1`);
-si no, las alertas salen a otra hora o repetidas.
+si no, las alertas salen a otra hora o repetidas. En Railway u otro servicio en la nube
+se define la variable `TZ=America/Bogota`. Aunque MySQL esté en UTC, Nexus fija en cada
+conexión la zona horaria de la aplicación, así que las horas de los ✓ y los totales del
+Inicio coinciden con la hora local.
 
 ---
 
@@ -185,13 +191,4 @@ instalación y de recuperación están en el **Plan de Respaldo**.
 
 ---
 
-## Limitaciones conocidas
 
-- Las contraseñas se guardan como hash SHA-256 sin sal (no en texto plano); lo
-  recomendable a futuro es bcrypt.
-- No hay bloqueo tras varios intentos fallidos de inicio de sesión.
-- Si el servidor está apagado justo a la hora de una alerta, esa alerta no se
-  genera después.
-- El historial y las alertas guardan el nombre del residente (no su id).
-- Una programación no se edita: se elimina y se vuelve a crear.
-- El catálogo se amplía desde la API (`/docs`); no tiene pantalla propia.

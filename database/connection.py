@@ -3,6 +3,7 @@ Conexión a MySQL/MariaDB. Los datos salen de variables de entorno
 (con los valores de XAMPP por defecto) y los errores dicen QUÉ falló.
 """
 import os
+from datetime import datetime
 
 import pymysql
 from pymysql.cursors import DictCursor
@@ -20,9 +21,19 @@ DB_CONFIG = dict(
 )
 
 
+def _zona_horaria():
+    """Desfase de la hora local de la app (TZ) en formato MySQL, por ejemplo «-05:00».
+
+    Así NOW() y CURDATE() de MySQL usan la misma hora que Python aunque el
+    servidor de base de datos esté en UTC (como en Railway).
+    """
+    desfase = datetime.now().astimezone().strftime("%z")  # «-0500»
+    return f"{desfase[:3]}:{desfase[3:]}"
+
+
 def get_db():
     try:
-        return pymysql.connect(**DB_CONFIG)
+        return pymysql.connect(**DB_CONFIG, init_command=f"SET time_zone = '{_zona_horaria()}'")
     except pymysql.err.OperationalError as e:
         codigo = e.args[0] if e.args else 0
         pistas = {

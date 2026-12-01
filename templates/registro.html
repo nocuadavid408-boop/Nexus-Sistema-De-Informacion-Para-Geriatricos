@@ -39,7 +39,7 @@
               <span class="input-icon">👤</span>
               <input type="text" name="nombre" class="form-control"
                      placeholder="Ej: Juan Pérez"
-                     value="{{ datos.get('nombre', '') }}" required>
+                     value="{{ datos.get('nombre') if datos.get('nombre') is not none else '' }}" required>
             </div>
           </div>
         </div>
@@ -50,7 +50,7 @@
               <span class="input-icon">✉️</span>
               <input type="email" name="correo" class="form-control"
                      placeholder="correo@ejemplo.com"
-                     value="{{ datos.get('correo', '') }}">
+                     value="{{ datos.get('correo') if datos.get('correo') is not none else '' }}">
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@
               <span class="input-icon">🏷️</span>
               <input type="text" name="username" class="form-control"
                      placeholder="Sin espacios (ej: juan_p)"
-                     value="{{ datos.get('username', '') }}"
+                     value="{{ datos.get('username') if datos.get('username') is not none else '' }}"
                      autocomplete="username" required>
             </div>
           </div>

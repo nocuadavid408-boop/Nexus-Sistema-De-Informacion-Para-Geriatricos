@@ -25,14 +25,14 @@
           <label>Nombre completo *</label>
           <input type="text" name="nombre" class="form-control"
                  placeholder="Ej: Carlos Pérez"
-                 value="{{ datos.get('nombre', '') }}" required>
+                 value="{{ datos.get('nombre') if datos.get('nombre') is not none else '' }}" required>
         </div>
 
         <div class="grupo-input">
           <label>Correo electrónico</label>
           <input type="email" name="correo" class="form-control"
                  placeholder="Ej: carlos@gmail.com"
-                 value="{{ datos.get('correo', '') }}">
+                 value="{{ datos.get('correo') if datos.get('correo') is not none else '' }}">
         </div>
       </div>
 
@@ -41,7 +41,7 @@
           <label>Teléfono</label>
           <input type="tel" name="telefono" class="form-control"
                  placeholder="Ej: 3001234567"
-                 value="{{ datos.get('telefono', '') }}">
+                 value="{{ datos.get('telefono') if datos.get('telefono') is not none else '' }}">
         </div>
 
         <div class="grupo-input">

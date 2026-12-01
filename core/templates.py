@@ -14,6 +14,8 @@ from database.connection import get_db
 from core.fechas import etiqueta_dias
 
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+# Un dato NULL de la base se muestra vacío (nunca el texto «None») en todas las pantallas.
+templates.env.finalize = lambda valor: "" if valor is None else valor
 
 
 def flash(request: Request, message: str, category: str = "message") -> None:

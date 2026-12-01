@@ -71,6 +71,10 @@ async def itinerario_guardar(request: Request, residente_id: int, session=Depend
     try:
         if not puede_editar_agenda(conn, session, residente_id):
             return _err("Ese residente no está asignado a tu cuenta.", 403)
+        with conn.cursor() as c:
+            c.execute("SELECT 1 FROM residentes WHERE id = %s", (residente_id,))
+            if not c.fetchone():
+                return _err("Residente no encontrado.", 404)
         if not item_existe(conn, tipo, int(f["item_id"]), int(f["categoria_id"])):
             return _err("El elemento no pertenece a esa categoría.")
         personal_id = None

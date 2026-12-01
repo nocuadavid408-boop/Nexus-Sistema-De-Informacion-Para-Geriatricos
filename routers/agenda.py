@@ -69,6 +69,9 @@ async def agenda_residente(request: Request, residente_id: int, mes: str = "", d
             flash(request, "No tienes acceso a la agenda de ese residente.", "error")
             return RedirectResponse(request.url_for("agenda_inicio"), status_code=303)
         residente = _uno(conn, "SELECT * FROM residentes WHERE id = %s", (residente_id,))
+        if not residente:
+            flash(request, "Residente no encontrado.", "error")
+            return RedirectResponse(request.url_for("agenda_inicio"), status_code=303)
         resumen = resumen_mes(conn, residente_id, anio, m)
         editable = puede_editar_agenda(conn, session, residente_id)
     finally:
@@ -98,6 +101,9 @@ async def agenda_crear(request: Request, residente_id: int, tab: str = "medicame
             flash(request, "Ese residente no está asignado a tu cuenta.", "error")
             return RedirectResponse(request.url_for("agenda_inicio"), status_code=303)
         residente = _uno(conn, "SELECT * FROM residentes WHERE id = %s", (residente_id,))
+        if not residente:
+            flash(request, "Residente no encontrado.", "error")
+            return RedirectResponse(request.url_for("agenda_inicio"), status_code=303)
         with conn.cursor() as c:
             c.execute("SELECT id, nombre FROM personal WHERE activo = 1 ORDER BY nombre")
             personal = c.fetchall()

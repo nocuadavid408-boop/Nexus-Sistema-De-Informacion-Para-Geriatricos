@@ -56,9 +56,7 @@ function generarPDF(datos) {
     doc.pipe(stream);
 
     // -----------------------------------------------------
-
-    // ENCABEZADO...(HEADER)
-    
+    // ENCABEZADO
     // -----------------------------------------------------
 
     doc
