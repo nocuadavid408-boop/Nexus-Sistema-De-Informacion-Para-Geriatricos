@@ -1,5 +1,5 @@
 """
-Esquema de la base de datos MySQL/MariaDB (nexus_proyecto).
+Esquema de la base de datos MySQL (nexus_proyecto).
 
 - init_db(): ejecuta database/nexus_v3.sql (crea la base y las 15 tablas si
   no existen y carga categorías, catálogos y usuarios de prueba). A mano:

@@ -1,5 +1,5 @@
 """
-Conexión a MySQL/MariaDB. Los datos salen de variables de entorno
+Conexión a MySQL Los datos salen de variables de entorno
 (con los valores de XAMPP por defecto) y los errores dicen QUÉ falló.
 """
 import os
